@@ -1,0 +1,29 @@
+{
+	"id": "bases-csv-sync",
+	"name": "Bases CSV Sync",
+	"version": "1.0.0",
+	"changes": [
+		"Adds one-click export of any .base view to RFC 4180 CSV with formula-injection protection.",
+		"Adds CSV import into notes with column-to-property mapping and frontmatter type coercion.",
+		"Adds Pro two-way diff and merge sync, saved sync profiles, computed formula-value export, and JSON and TSV formats."
+	],
+	"tip": "Run Export base view to CSV from the command palette to export any .base file or view in one step.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases CSV Sync is one of over 100 small plugins that I make. Thank you for trying it with your vault.",
+	"related": [
+		{
+			"id": "bases-transpose-table",
+			"name": "Bases Transpose Table",
+			"blurb": "Compare notes side by side with properties as rows and notes as columns."
+		},
+		{
+			"id": "bases-view-extract",
+			"name": "Bases View Extract",
+			"blurb": "Extract matching rows from a base view into a clean Markdown table."
+		},
+		{
+			"id": "bases-property-repair",
+			"name": "Bases Property Repair",
+			"blurb": "Fix missing or inconsistent frontmatter properties across notes in a base."
+		}
+	]
+}

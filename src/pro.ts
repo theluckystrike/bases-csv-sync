@@ -1,0 +1,74 @@
+// Pro through GitHub Sponsors. product.yaml pro: holds the same values; fx check compares them.
+// Every Pro check in the plugin calls isPro(); views redraw through onProChange(). main.ts binds the manager in onload.
+import type { SponsorsConfig, SponsorsManager } from './license/index';
+import { showProNoticeWithWhatPro } from './license/github-obsidian';
+
+export const SPONSORS: SponsorsConfig = {
+	// Public client id of the seller's OAuth App (device flow on, no client secret anywhere).
+	clientId: 'Ov23lic5UPGPZqhBlBGg',
+	sponsorLogin: 'theluckystrike',
+	minMonthlyUsd: 5,
+	oneTimeUsd: 15,
+	// 0 = a one-time sponsorship turns Pro on for life.
+	oneTimeMonths: 0,
+	// Read-only profile access: the sponsorship tier fields need it. No repository or write access.
+	scope: 'read:user',
+};
+
+export const PRO_UI = {
+	proSummary:
+		'Pro adds two-way diff and merge sync between Base views and CSV files, saved sync profiles with batch re-sync, computed formula-value export, and JSON and TSV export formats.',
+	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+};
+
+type Listener = () => void;
+
+let manager: SponsorsManager | null = null;
+/** Opens the "What Pro adds" window. main.ts sets it in onload. */
+let whatPro: (() => void) | null = null;
+let unbind: (() => void) | null = null;
+const listeners = new Set<Listener>();
+
+/** True when Pro features are on. From the cached GitHub Sponsors answer; never sends a request. */
+export function isPro(): boolean {
+	return manager?.isPro() ?? false;
+}
+
+/** Calls cb each time the Pro state may have changed. Returns a function that removes the listener. */
+export function onProChange(cb: Listener): () => void {
+	listeners.add(cb);
+	return () => {
+		listeners.delete(cb);
+	};
+}
+
+/** Connects the facade to the plugin's GitHub Sponsors manager. */
+export function bindPro(pro: SponsorsManager): void {
+	unbind?.();
+	manager = pro;
+	unbind = pro.onChange(() => {
+		for (const cb of [...listeners]) cb();
+	});
+}
+
+/** Disconnects the manager and removes all listeners (plugin unload). */
+export function resetPro(): void {
+	unbind?.();
+	unbind = null;
+	manager = null;
+	whatPro = null;
+	listeners.clear();
+}
+
+/** Sets the function that opens the "What Pro adds" window (the link in the Pro notice). */
+export function bindWhatPro(open: (() => void) | null): void {
+	whatPro = open;
+}
+
+/**
+ * Shows the shared Pro notice: the lead, then the next step for this user. A free user gets a Sponsor on GitHub button.
+ * The notice also has a "What Pro adds" link.
+ */
+export function proNotice(lead: string): void {
+	showProNoticeWithWhatPro(manager, lead, () => whatPro?.());
+}

@@ -1,0 +1,76 @@
+/* Bases CSV Sync styles */
+
+.bcs-modal .bcs-preview,
+.bcs-modal .bcs-diff-summary {
+	margin: 12px 0;
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	overflow-wrap: anywhere;
+}
+
+.bcs-modal .bcs-status {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.bcs-modal .bcs-warn {
+	margin: 8px 0;
+	padding: 8px 10px;
+	border: 1px solid var(--text-warning);
+	border-radius: 6px;
+	font-size: var(--font-ui-small);
+	color: var(--text-warning);
+	overflow-wrap: anywhere;
+}
+
+.bcs-modal .bcs-empty {
+	color: var(--text-muted);
+	margin: 12px 0;
+}
+
+.bcs-modal .bcs-map-list {
+	max-height: 220px;
+	overflow-y: auto;
+	margin: 8px 0;
+	padding-right: 4px;
+}
+
+.bcs-modal .bcs-diff-wrap {
+	max-height: 200px;
+	overflow: auto;
+	margin: 8px 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+}
+
+.bcs-modal .bcs-diff-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--font-ui-small);
+}
+
+.bcs-modal .bcs-diff-table th,
+.bcs-modal .bcs-diff-table td {
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.bcs-modal .bcs-diff-table th {
+	background: var(--background-secondary);
+	font-weight: 600;
+}
+
+.bcs-modal .bcs-pro-card {
+	margin: 10px 0;
+	padding: 10px 12px;
+	border: 1px solid var(--interactive-accent);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}

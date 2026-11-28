@@ -1,0 +1,58 @@
+[
+	{
+		"feature": "export-csv",
+		"caption": "Export any .base view to RFC 4180 CSV with row count preview.",
+		"note": "Projects/Alpha.md",
+		"commands": ["bases-csv-sync:export-base-csv"],
+		"wait": 800,
+		"after": "document.querySelector('.modal.bcs-modal .modal-close-button')?.click();"
+	},
+	{
+		"feature": "import-csv",
+		"caption": "Import CSV rows into Markdown notes with column-to-frontmatter mapping.",
+		"note": "Projects/Alpha.md",
+		"commands": ["bases-csv-sync:import-csv-notes"],
+		"wait": 800,
+		"after": "document.querySelector('.modal.bcs-modal .modal-close-button')?.click();"
+	},
+	{
+		"feature": "two-way-sync",
+		"caption": "Preview two-way diff and merge sync in the What Pro adds interactive demo.",
+		"note": "Projects/Alpha.md",
+		"commands": ["bases-csv-sync:what-pro-adds"],
+		"eval": "document.querySelector('.modal.pf-whatpro .pf-whatpro-feature button')?.click();",
+		"wait": 800,
+		"after": "document.querySelector('.modal.pf-whatpro .modal-close-button')?.click();"
+	},
+	{
+		"feature": "what-pro",
+		"caption": "Inspect all four Pro features with interactive Try it demos.",
+		"note": "Projects/Alpha.md",
+		"commands": ["bases-csv-sync:what-pro-adds"],
+		"wait": 800,
+		"after": "document.querySelector('.modal.pf-whatpro .modal-close-button')?.click();"
+	},
+	{
+		"feature": "bases-csv-sync",
+		"caption": "Walkthrough of exporting a Base view, importing a CSV file, and inspecting Pro features.",
+		"frames": [
+			{
+				"note": "Projects/Alpha.md",
+				"commands": ["bases-csv-sync:export-base-csv"],
+				"hold": 1200
+			},
+			{
+				"note": "Projects/Alpha.md",
+				"eval": "document.querySelector('.modal.bcs-modal .modal-close-button')?.click();",
+				"commands": ["bases-csv-sync:import-csv-notes"],
+				"hold": 1200
+			},
+			{
+				"note": "Projects/Alpha.md",
+				"eval": "document.querySelector('.modal.bcs-modal .modal-close-button')?.click();",
+				"commands": ["bases-csv-sync:what-pro-adds"],
+				"hold": 1400
+			}
+		]
+	}
+]

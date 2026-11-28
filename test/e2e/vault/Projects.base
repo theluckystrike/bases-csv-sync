@@ -1,0 +1,20 @@
+filters:
+  and:
+    - file.inFolder("Projects")
+    - status != "archived"
+formulas:
+  budget: "(hours * rate).round(2)"
+  tier: 'if(hours >= 10, "large", "standard")'
+views:
+  - type: table
+    name: Active Projects
+    order:
+      - file.name
+      - status
+      - hours
+      - rate
+      - formula.budget
+      - formula.tier
+    sort:
+      - property: hours
+        direction: DESC

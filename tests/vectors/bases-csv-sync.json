@@ -1,0 +1,329 @@
+{
+ "slug": "bases-csv-sync",
+ "module": "bases-csv-sync/src/sync-engine",
+ "function": "computeTwoWayDiff",
+ "cases": [
+  {
+   "name": "parseCsv handles RFC 4180 quotes, commas, escaped quotes, and CRLF",
+   "module": "csv",
+   "function": "parseCsv",
+   "args": [
+    "﻿name,note,amount\r\n\"Alpha, Inc\",\"He said \"\"ok\"\"\",120.5\r\nBeta,\"Line 1\nLine 2\",40"
+   ],
+   "expected": {
+    "headers": [
+     "name",
+     "note",
+     "amount"
+    ],
+    "rows": [
+     {
+      "name": "Alpha, Inc",
+      "note": "He said \"ok\"",
+      "amount": "120.5"
+     },
+     {
+      "name": "Beta",
+      "note": "Line 1\nLine 2",
+      "amount": "40"
+     }
+    ]
+   }
+  },
+  {
+   "name": "serializeCsv quotes special chars and guards spreadsheet formula injection",
+   "module": "csv",
+   "function": "serializeCsv",
+   "args": [
+    [
+     "title",
+     "formula_text",
+     "notes"
+    ],
+    [
+     {
+      "title": "Q1, Report",
+      "formula_text": "=SUM(A1:A2)",
+      "notes": "Say \"hi\""
+     },
+     {
+      "title": "Plain",
+      "formula_text": "-42",
+      "notes": "ok"
+     }
+    ],
+    {
+     "delimiter": ",",
+     "guardFormulaInjection": true,
+     "includeBom": false
+    }
+   ],
+   "expected": "title,formula_text,notes\n\"Q1, Report\",'=SUM(A1:A2),\"Say \"\"hi\"\"\"\nPlain,-42,ok\n"
+  },
+  {
+   "name": "coerceYamlValue converts numbers, booleans, semicolon lists, and keeps strings",
+   "module": "csv",
+   "function": "coerceYamlValue",
+   "args": [
+    "true",
+    "; "
+   ],
+   "expected": true
+  },
+  {
+   "name": "coerceYamlValue parses semicolon-separated lists in list mode",
+   "module": "csv",
+   "function": "coerceYamlValue",
+   "args": [
+    "design; backend; q1",
+    "; ",
+    null,
+    "list"
+   ],
+   "expected": [
+    "design",
+    "backend",
+    "q1"
+   ]
+  },
+  {
+   "name": "parseBaseDocument extracts top-level filters, formulas, and views",
+   "module": "bases-dialect",
+   "function": "parseBaseDocument",
+   "args": [
+    "filters:\n  and:\n    - file.inFolder(\"Projects\")\n    - status != \"archived\"\nformulas:\n  total_budget: \"hours * rate\"\n  label: 'if(hours >= 10, \"large\", \"small\")'\nviews:\n  - type: table\n    name: Active Projects\n    order:\n      - file.name\n      - status\n      - formula.total_budget\n"
+   ],
+   "expected": {
+    "formulaNames": [
+     "total_budget",
+     "label"
+    ],
+    "viewNames": [
+     "Active Projects"
+    ],
+    "firstViewOrder": [
+     "file.name",
+     "status",
+     "formula.total_budget"
+    ],
+    "unsupportedCount": 0
+   }
+  },
+  {
+   "name": "evaluateBaseFormula computes arithmetic and method syntax",
+   "module": "bases-dialect",
+   "function": "evaluateBaseFormula",
+   "args": [
+    "(hours * rate).round(2)",
+    {
+     "hours": 3.5,
+     "rate": 100.333
+    }
+   ],
+   "expected": 351.17
+  },
+  {
+   "name": "evaluateBaseFormula supports if() function and string methods",
+   "module": "bases-dialect",
+   "function": "evaluateBaseFormula",
+   "args": [
+    "if(status.lower() == \"done\", title.upper(), title.lower())",
+    {
+     "status": "DONE",
+     "title": "Launch"
+    }
+   ],
+   "expected": "LAUNCH"
+  },
+  {
+   "name": "evaluateBaseFormula rejects JavaScript ternary operator",
+   "module": "bases-dialect",
+   "function": "evaluateBaseFormula",
+   "args": [
+    "hours > 5 ? \"high\" : \"low\"",
+    {
+     "hours": 8
+    }
+   ],
+   "expected": "#ERROR: ternary syntax (? :) is not valid in Bases; use if(cond, a, b)"
+  },
+  {
+   "name": "planCsvImport maps columns, coerces types, and sanitizes filenames",
+   "module": "sync-engine",
+   "function": "planCsvImport",
+   "args": [
+    [
+     {
+      "Name": "Alpha: Plan",
+      "Status": "open",
+      "Hours": "12.5",
+      "Active": "true",
+      "Tags": "work; q1"
+     }
+    ],
+    {
+     "titleColumn": "Name",
+     "targetFolder": "Projects",
+     "listSeparator": "; ",
+     "columnMap": {
+      "Status": "status",
+      "Hours": "hours",
+      "Active": "active",
+      "Tags": "tags"
+     }
+    }
+   ],
+   "expected": [
+    {
+     "path": "Projects/Alpha Plan.md",
+     "title": "Alpha Plan",
+     "frontmatter": {
+      "status": "open",
+      "hours": 12.5,
+      "active": true,
+      "tags": [
+       "work",
+       "q1"
+      ]
+     },
+     "rawFrontmatter": {
+      "status": "open",
+      "hours": "12.5",
+      "active": "true",
+      "tags": "work; q1"
+     },
+     "columnTypes": {
+      "tags": "list"
+     }
+    }
+   ]
+  },
+  {
+   "name": "computeTwoWayDiff classifies unchanged, updated, csv-only, vault-only, and conflict rows",
+   "module": "sync-engine",
+   "function": "computeTwoWayDiff",
+   "args": [
+    [
+     {
+      "id": "P-1",
+      "path": "Projects/Alpha.md",
+      "props": {
+       "id": "P-1",
+       "status": "open",
+       "hours": 10
+      }
+     },
+     {
+      "id": "P-2",
+      "path": "Projects/Beta.md",
+      "props": {
+       "id": "P-2",
+       "status": "done",
+       "hours": 5
+      }
+     },
+     {
+      "id": "P-3",
+      "path": "Projects/Gamma.md",
+      "props": {
+       "id": "P-3",
+       "status": "open",
+       "hours": 8
+      }
+     }
+    ],
+    [
+     {
+      "id": "P-1",
+      "status": "open",
+      "hours": "10"
+     },
+     {
+      "id": "P-2",
+      "status": "review",
+      "hours": "5"
+     },
+     {
+      "id": "P-4",
+      "status": "new",
+      "hours": "3"
+     }
+    ],
+    {
+     "keyProperty": "id",
+     "syncedProperties": [
+      "status",
+      "hours"
+     ],
+     "listSeparator": "; "
+    }
+   ],
+   "expected": {
+    "unchanged": 1,
+    "changed": 1,
+    "csvOnly": 1,
+    "vaultOnly": 1
+   }
+  },
+  {
+   "name": "exportRows serializes TSV format cleanly",
+   "module": "sync-engine",
+   "function": "exportRows",
+   "args": [
+    [
+     {
+      "path": "Projects/Alpha.md",
+      "title": "Alpha",
+      "props": {
+       "file.name": "Alpha",
+       "status": "open",
+       "hours": 10
+      }
+     }
+    ],
+    [
+     "file.name",
+     "status",
+     "hours"
+    ],
+    {
+     "format": "tsv",
+     "listSeparator": "; ",
+     "guardFormulaInjection": true,
+     "includeBom": false
+    }
+   ],
+   "expected": "file.name\tstatus\thours\nAlpha\topen\t10\n"
+  },
+  {
+   "name": "exportRows serializes JSON format cleanly",
+   "module": "sync-engine",
+   "function": "exportRows",
+   "args": [
+    [
+     {
+      "path": "Projects/Alpha.md",
+      "title": "Alpha",
+      "props": {
+       "file.name": "Alpha",
+       "status": "open",
+       "hours": 10
+      }
+     }
+    ],
+    [
+     "file.name",
+     "status",
+     "hours"
+    ],
+    {
+     "format": "json",
+     "listSeparator": "; ",
+     "guardFormulaInjection": false,
+     "includeBom": false
+    }
+   ],
+   "expected": "[\n  {\n    \"file.name\": \"Alpha\",\n    \"status\": \"open\",\n    \"hours\": 10\n  }\n]\n"
+  }
+ ]
+}
