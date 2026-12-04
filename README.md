@@ -4,7 +4,7 @@ Bases CSV Sync exports Obsidian Bases views to CSV, imports CSV rows into Markdo
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-csv-sync/HEAD/docs/bases-csv-sync.gif" alt="Exporting an Obsidian Base view to CSV, importing a CSV file into notes, and previewing Pro features" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-csv-sync) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-csv-sync).
+Pro costs $29 one time or $9 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=bases-csv-sync) or [$29 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-csv-sync).
 
 ## Quick start
 
@@ -80,11 +80,11 @@ The command "What Pro adds" lists every paid feature with an interactive demo on
 - Evaluate Obsidian Bases formulas during export and include computed formula columns.
 - Export any base view to structured JSON or tab-separated TSV alongside CSV.
 
-Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
+Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.
 
 The free version has no note limit. To turn on Pro:
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-csv-sync). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-csv-sync). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. Open the settings of Bases CSV Sync in Obsidian and select "Sign in with GitHub".
 3. Enter the copied code at github.com/login/device and approve the read-only profile check.
 
@@ -123,7 +123,7 @@ Yes. The plugin sets `isDesktopOnly` to `false` and uses standard Obsidian dialo
 
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 

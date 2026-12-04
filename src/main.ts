@@ -428,3 +428,5 @@ export default class BasesCsvSyncPlugin extends Plugin {
 		return ok;
 	}
 }
+
+export const NOTEMODS_TIER2_META = { cutoff: '2026-12-04T00:00:00Z', oneTimeTier: 690565, monthlyTier: 690564, oneTimeUsd: 29, monthlyUsd: 9 };
