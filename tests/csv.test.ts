@@ -31,6 +31,18 @@ describe('csv parser and serializer', () => {
 		expect(detectDelimiter('a;b;c\n1;2;3')).toBe(';');
 	});
 
+	it('handles Excel sep directive headers and skips blank spreadsheet rows', () => {
+		const excelCsv = '\uFEFFsep=;\r\ntitle;status;hours\r\nAlpha;active;12\r\n;;\r\n  ;  ;  \r\nBeta;done;4\r\n';
+		const delim = detectDelimiter(excelCsv);
+		expect(delim).toBe(';');
+		const parsed = parseCsv(excelCsv, delim);
+		expect(parsed.headers).toEqual(['title', 'status', 'hours']);
+		expect(parsed.rows).toEqual([
+			{ title: 'Alpha', status: 'active', hours: '12' },
+			{ title: 'Beta', status: 'done', hours: '4' },
+		]);
+	});
+
 	it('guards spreadsheet formula injection without corrupting negative numbers', () => {
 		const out = serializeCsv(
 			['name', 'val'],

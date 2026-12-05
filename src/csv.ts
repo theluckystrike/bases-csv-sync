@@ -21,9 +21,21 @@ export function stripBom(text: string): string {
 	return text.startsWith('\uFEFF') ? text.slice(1) : text;
 }
 
+const EXCEL_SEP_LINE = /^sep=([,;\t])(?:\r\n|\r|\n|$)/i;
+
+/** Detects an optional Excel `sep=<char>` directive on the first line and returns the delimiter plus remaining text. */
+function extractExcelSepDirective(text: string): { delimiter: ',' | '\t' | ';'; rest: string } | null {
+	const match = EXCEL_SEP_LINE.exec(text);
+	if (!match) return null;
+	const sep = match[1] as ',' | '\t' | ';';
+	return { delimiter: sep, rest: text.slice(match[0].length) };
+}
+
 /** Detects whether a delimited file is tab-separated, semicolon-separated, or comma-separated from its first logical header record. */
 export function detectDelimiter(text: string): ',' | '\t' | ';' {
 	const cleaned = stripBom(text);
+	const directive = extractExcelSepDirective(cleaned);
+	if (directive) return directive.delimiter;
 	let commas = 0;
 	let tabs = 0;
 	let semis = 0;
@@ -50,7 +62,9 @@ export function detectDelimiter(text: string): ',' | '\t' | ';' {
 
 /** Parses RFC 4180 CSV or TSV text into headers and row objects. */
 export function parseCsv(rawText: string, delimiter = ','): ParsedCsv {
-	const text = stripBom(rawText);
+	const cleaned = stripBom(rawText);
+	const directive = extractExcelSepDirective(cleaned);
+	const text = directive ? directive.rest : cleaned;
 	if (text.trim() === '') return { headers: [], rows: [] };
 
 	const records: string[][] = [];
@@ -122,7 +136,7 @@ export function parseCsv(rawText: string, delimiter = ','): ParsedCsv {
 	const rows: Record<string, string>[] = [];
 	for (let r = 1; r < records.length; r++) {
 		const rec = records[r]!;
-		if (rec.length === 1 && rec[0] === '') continue;
+		if (rec.every((cell) => cell.trim() === '')) continue;
 		const obj: Record<string, string> = {};
 		for (let c = 0; c < headers.length; c++) {
 			obj[headers[c]!] = rec[c] ?? '';

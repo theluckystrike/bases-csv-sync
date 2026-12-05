@@ -59,11 +59,11 @@ describe('What Pro adds: feature list', () => {
 });
 
 describe('What Pro adds: price and button', () => {
-	it('the Sponsor $15 once button opens the one-time tab with metadata_source=<plugin id>-whatpro-all', () => {
+	it('the Sponsor $29 once button opens the one-time tab with metadata_source=<plugin id>-whatpro-all', () => {
 		const m = whatProModel(null, { pluginId: manifest.id, features: PRO_FEATURES, priceText: PRO_UI.priceText }, SPONSORS);
-		expect(m.sponsorText).toBe('Sponsor $15 once');
+		expect(m.sponsorText).toBe('Sponsor $29 once');
 		expect(m.sponsorUrl).toBe(
-			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-csv-sync-whatpro-all',
+			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-csv-sync-whatpro-all',
 		);
 		expect(m.sponsorUrl).toBe(whatProUrl(SPONSORS, manifest.id));
 		expect(m.priceText).toBe(PRO_UI.priceText);

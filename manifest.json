@@ -1,7 +1,7 @@
 {
   "id": "bases-csv-sync",
   "name": "Bases CSV Sync",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Export Bases views to CSV, import CSV rows into notes, and run two-way diff and merge sync.",
   "author": "Michael Lip",
