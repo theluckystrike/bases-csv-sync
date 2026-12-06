@@ -1,11 +1,11 @@
 {
 	"id": "bases-csv-sync",
 	"name": "Bases CSV Sync",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"changes": [
-		"Detects and strips Excel sep=<delimiter> header directives during CSV import and delimiter detection.",
-		"Skips trailing all-blank spreadsheet rows so imports do not create empty notes.",
-		"Updates Pro sponsor checkout details and test coverage for the $29 lifetime tier."
+		"Added live ARIA status regions, alert roles, scoped preview table headers, and descriptive mapping labels across export, import, and two-way sync modals.",
+		"Tracked open plugin modals so disabling or reloading the plugin closes them cleanly.",
+		"Updated the Pro value card copy to reflect 278+ NoteMods plugins."
 	],
 	"tip": "Run Export base view to CSV from the command palette to export any .base file or view in one step.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases CSV Sync is one of over 100 small plugins that I make. Thank you for trying it with your vault.",

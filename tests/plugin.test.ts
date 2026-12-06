@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, Modal } from 'obsidian';
+import { PRO_VALUE_HEADLINE } from '../src/license/pro-value-card';
 import BasesCsvSyncPlugin from '../src/main';
 import manifest from '../manifest.json';
 
@@ -48,6 +49,51 @@ describe('BasesCsvSyncPlugin lifecycle and commands', () => {
 		const exportModal = plugin.openExportModal();
 		expect(openedModals).toContain(exportModal);
 		exportModal.close();
+		plugin.onunload();
+	});
+
+	it('tracks open modals and closes them cleanly on plugin unload', async () => {
+		const plugin = createPlugin();
+		await plugin.onload();
+
+		const exportModal = plugin.openExportModal();
+		const importModal = plugin.openImportModal();
+		expect(plugin.openModals.size).toBe(2);
+
+		const exportClose = vi.spyOn(exportModal, 'close');
+		const importClose = vi.spyOn(importModal, 'close');
+		plugin.onunload();
+
+		expect(exportClose).toHaveBeenCalledTimes(1);
+		expect(importClose).toHaveBeenCalledTimes(1);
+		expect(plugin.openModals.size).toBe(0);
+	});
+
+	it('renders accessible live status and alert regions in ExportBaseModal and updates Pro value copy', async () => {
+		const app = App.createConfigured__({
+			files: {
+				'Notes/Alpha.md': '---\nstatus: open\n---\n# Alpha\n',
+			},
+		});
+		const plugin = new BasesCsvSyncPlugin(app as never, manifest as never);
+		await plugin.onload();
+
+		const exportModal = plugin.openExportModal();
+		await Promise.resolve();
+
+		const warn = exportModal.contentEl.querySelector('.bcs-warn');
+		expect(warn?.getAttribute('role')).toBe('alert');
+		expect(warn?.getAttribute('aria-live')).toBe('assertive');
+
+		const preview = exportModal.contentEl.querySelector('.bcs-preview');
+		expect(preview?.getAttribute('role')).toBe('status');
+		expect(preview?.getAttribute('aria-live')).toBe('polite');
+
+		const table = exportModal.contentEl.querySelector('table.bcs-diff-table');
+		expect(table?.getAttribute('aria-label')).toBe('Export preview');
+		expect(table?.querySelector('th')?.getAttribute('scope')).toBe('col');
+
+		expect(PRO_VALUE_HEADLINE).toContain('278+ NoteMods plugins');
 		plugin.onunload();
 	});
 });

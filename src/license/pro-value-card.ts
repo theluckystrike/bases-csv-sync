@@ -2,7 +2,7 @@
 // Renders plain-English catalog value copy and a measured /pro/go link with zero external assets.
 import type { Setting, SettingDefinition } from 'obsidian';
 
-export const PRO_VALUE_HEADLINE = '1 payment unlocks Pro in 170+ NoteMods plugins';
+export const PRO_VALUE_HEADLINE = '1 payment unlocks Pro in 278+ NoteMods plugins';
 export const PRO_VALUE_CTA_TEXT = 'Unlock Pro';
 export const PRO_GO_BASE_URL = 'https://notemods.com/pro/go';
 

@@ -33,6 +33,7 @@ export class ExportBaseModal extends Modal {
 
 	onOpen(): void {
 		this.closed = false;
+		this.plugin.trackModal(this);
 		this.setTitle('Export base view');
 		this.modalEl.addClass('bcs-modal');
 		this.baseFiles = listBaseFiles(this.app);
@@ -47,6 +48,7 @@ export class ExportBaseModal extends Modal {
 	onClose(): void {
 		this.closed = true;
 		this.loadGen++;
+		this.plugin.untrackModal(this);
 		this.contentEl.empty();
 	}
 
@@ -122,8 +124,8 @@ export class ExportBaseModal extends Modal {
 			.addDropdown((dd) => {
 				dd.addOptions({
 					csv: 'CSV (.csv)',
-					tsv: 'TSV (.tsv) — Pro',
-					json: 'JSON (.json) — Pro',
+					tsv: 'TSV (.tsv) (Pro)',
+					json: 'JSON (.json) (Pro)',
 				})
 					.setValue(this.format)
 					.onChange((val) => {
@@ -171,7 +173,10 @@ export class ExportBaseModal extends Modal {
 				});
 			});
 
-		const warnEl = contentEl.createDiv({ cls: 'bcs-warn' });
+		const warnEl = contentEl.createDiv({
+			cls: 'bcs-warn',
+			attr: { role: 'alert', 'aria-live': 'assertive' },
+		});
 		const updateOverwriteWarning = (): void => {
 			const targetPath = normalizePath(this.outputPath || this.defaultOutputPath());
 			if (this.app.vault.getAbstractFileByPath(targetPath)) {
@@ -224,7 +229,10 @@ export class ExportBaseModal extends Modal {
 			}
 		}
 
-		const preview = contentEl.createDiv({ cls: 'bcs-preview' });
+		const preview = contentEl.createDiv({
+			cls: 'bcs-preview',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 		preview.createSpan({
 			text: `Ready to export ${prepared.rows.length} note(s) across ${prepared.columns.length} column(s).`,
 			cls: 'bcs-status',
@@ -232,10 +240,13 @@ export class ExportBaseModal extends Modal {
 
 		if (prepared.rows.length > 0 && prepared.columns.length > 0) {
 			const wrap = contentEl.createDiv({ cls: 'bcs-diff-wrap' });
-			const table = wrap.createEl('table', { cls: 'bcs-diff-table' });
+			const table = wrap.createEl('table', {
+				cls: 'bcs-diff-table',
+				attr: { 'aria-label': 'Export preview' },
+			});
 			const headRow = table.createEl('thead').createEl('tr');
 			const previewCols = prepared.columns.slice(0, 5);
-			for (const c of previewCols) headRow.createEl('th', { text: c });
+			for (const c of previewCols) headRow.createEl('th', { text: c, attr: { scope: 'col' } });
 			const tbody = table.createEl('tbody');
 			for (const r of prepared.rows.slice(0, 3)) {
 				const tr = tbody.createEl('tr');

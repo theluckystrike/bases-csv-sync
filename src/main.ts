@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, normalizePath } from 'obsidian';
+import { Modal, Notice, Plugin, TFile, normalizePath } from 'obsidian';
 import { createGitHubSponsors, WHAT_PRO_TITLE } from './license/github-obsidian';
 import type { SponsorsManager } from './license/index';
 import { setupHello } from './hello/index';
@@ -33,13 +33,23 @@ export default class BasesCsvSyncPlugin extends Plugin {
 	settings: BasesCsvSyncSettings = { ...DEFAULT_SETTINGS };
 	pro: SponsorsManager | null = null;
 	private settingTab: BasesCsvSyncSettingTab | null = null;
+	readonly openModals = new Set<Modal>();
 	private disposed = false;
+
+	trackModal(modal: Modal): void {
+		this.openModals.add(modal);
+	}
+
+	untrackModal(modal: Modal): void {
+		this.openModals.delete(modal);
+	}
 
 	async onload(): Promise<void> {
 		// First: "What's new" reads its state before settings load.
 		setupHello(this, WHATS_NEW);
 		this.disposed = false;
 		await this.loadSettings();
+		if (this.disposed) return;
 
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -117,6 +127,10 @@ export default class BasesCsvSyncPlugin extends Plugin {
 
 	onunload(): void {
 		this.disposed = true;
+		for (const modal of Array.from(this.openModals)) {
+			modal.close();
+		}
+		this.openModals.clear();
 		resetPro();
 	}
 

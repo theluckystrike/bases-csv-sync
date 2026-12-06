@@ -29,6 +29,7 @@ export class ImportCsvModal extends Modal {
 
 	onOpen(): void {
 		this.closed = false;
+		this.plugin.trackModal(this);
 		this.setTitle('Import CSV into notes');
 		this.modalEl.addClass('bcs-modal');
 		this.csvFiles = listCsvFiles(this.app);
@@ -43,6 +44,7 @@ export class ImportCsvModal extends Modal {
 	onClose(): void {
 		this.closed = true;
 		this.loadGen++;
+		this.plugin.untrackModal(this);
 		this.contentEl.empty();
 	}
 
@@ -188,6 +190,7 @@ export class ImportCsvModal extends Modal {
 				.setName(h)
 				.setDesc('Property name (blank to skip) and value type.')
 				.addText((t) => {
+					t.inputEl.setAttribute('aria-label', `Frontmatter property for ${h}`);
 					t.setPlaceholder('Frontmatter property')
 						.setValue(this.columnMap[h] ?? '')
 						.onChange((val) => {
@@ -195,6 +198,7 @@ export class ImportCsvModal extends Modal {
 						});
 				})
 				.addDropdown((dd) => {
+					dd.selectEl.setAttribute('aria-label', `Value type for ${h}`);
 					dd.addOptions({
 						auto: 'Auto',
 						text: 'Text',
@@ -209,7 +213,10 @@ export class ImportCsvModal extends Modal {
 				});
 		}
 
-		const preview = contentEl.createDiv({ cls: 'bcs-preview' });
+		const preview = contentEl.createDiv({
+			cls: 'bcs-preview',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 		statusSpan = preview.createSpan({ cls: 'bcs-status' });
 		updateImportPreview();
 

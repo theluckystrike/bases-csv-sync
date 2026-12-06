@@ -66,6 +66,7 @@ export class TwoWaySyncModal extends Modal {
 
 	onOpen(): void {
 		this.closed = false;
+		this.plugin.trackModal(this);
 		this.setTitle('Two-way base CSV sync');
 		this.modalEl.addClass('bcs-modal');
 		this.baseFiles = listBaseFiles(this.app);
@@ -78,6 +79,7 @@ export class TwoWaySyncModal extends Modal {
 	onClose(): void {
 		this.closed = true;
 		this.loadGen++;
+		this.plugin.untrackModal(this);
 		this.contentEl.empty();
 	}
 
@@ -261,6 +263,8 @@ export class TwoWaySyncModal extends Modal {
 				this.diff.deletedInVault + this.diff.deletedInCsv > 0
 					? ` · Deleted (skipped): ${this.diff.deletedInVault + this.diff.deletedInCsv}`
 					: '';
+			box.setAttribute('role', 'status');
+			box.setAttribute('aria-live', 'polite');
 			box.createSpan({
 				text: `Unchanged: ${this.diff.unchanged} · CSV updates: ${this.diff.csvUpdated} · Vault updates: ${this.diff.vaultUpdated} · Conflicts: ${this.diff.conflicts} · CSV only: ${this.diff.csvOnly} · Vault only: ${this.diff.vaultOnly}${delNote}`,
 				cls: 'bcs-status',
@@ -347,11 +351,14 @@ export class TwoWaySyncModal extends Modal {
 			const actionable = this.diff.rows.filter((r) => r.status !== 'unchanged');
 			if (actionable.length > 0) {
 				const wrap = contentEl.createDiv({ cls: 'bcs-diff-wrap' });
-				const table = wrap.createEl('table', { cls: 'bcs-diff-table' });
+				const table = wrap.createEl('table', {
+					cls: 'bcs-diff-table',
+					attr: { 'aria-label': 'Two-way sync diff preview' },
+				});
 				const head = table.createEl('thead').createEl('tr');
-				head.createEl('th', { text: 'Key' });
-				head.createEl('th', { text: 'Action' });
-				head.createEl('th', { text: 'Changes' });
+				head.createEl('th', { text: 'Key', attr: { scope: 'col' } });
+				head.createEl('th', { text: 'Action', attr: { scope: 'col' } });
+				head.createEl('th', { text: 'Changes', attr: { scope: 'col' } });
 				const tbody = table.createEl('tbody');
 				for (const r of actionable.slice(0, 50)) {
 					const tr = tbody.createEl('tr');
